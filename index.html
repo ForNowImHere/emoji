@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ciphered Emoji Binary Encoder</title>
+  <style>
+    body {
+      background: #0a0a0a;
+      color: #0f0;
+      font-family: monospace;
+      padding: 20px;
+    }
+    textarea, input {
+      width: 100%;
+      height: 100px;
+      background: #1e1e1e;
+      color: #0f0;
+      border: 1px solid #444;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    input[type=number] {
+      height: 30px;
+      width: 80px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px;
+      background: #222;
+      color: #0f0;
+      border: 1px solid #0f0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 Ciphered Binary Emoji Encoder</h1>
+  <label>Enter Message:</label>
+  <textarea id="input" placeholder="iotgh=[dpt or whatever shady thing"></textarea><br>
+
+  <label>Cipher Key (1–9):</label>
+  <input type="number" id="key" min="1" max="9" value="3"><br>
+
+  <button onclick="encode()">🔐 Encode</button>
+  <button onclick="decode()">🔓 Decode</button>
+
+  <label>Result:</label>
+  <textarea id="output" placeholder="Encoded or decoded result here..."></textarea>
+
+  <script>
+    const map0 = ['A','B','C','D','1','3','4','🍪','🍩','🍎','🥕','🍞'];
+    const map1 = ['Z','X','Y','M','9','8','5','💀','😁','🎮','🚀','🧠'];
+
+    const reverseMap = {};
+    map0.forEach(e => reverseMap[e] = '0');
+    map1.forEach(e => reverseMap[e] = '1');
+
+    const fullMap = [...map0, ...map1]; // Total character pool
+
+    function shiftSymbol(symbol, key, encode = true) {
+      const idx = fullMap.indexOf(symbol);
+      if (idx === -1) return symbol;
+      let shift = encode ? key : -key;
+      let newIdx = (idx + shift + fullMap.length) % fullMap.length;
+      return fullMap[newIdx];
+    }
+
+    function encode() {
+      const text = document.getElementById('input').value;
+      const key = parseInt(document.getElementById('key').value);
+      let encoded = '';
+
+      for (let char of text) {
+        const binary = char.charCodeAt(0).toString(2).padStart(8, '0');
+        for (let bit of binary) {
+          let symbol;
+          if (bit === '0') {
+            symbol = map0[Math.floor(Math.random() * map0.length)];
+          } else {
+            symbol = map1[Math.floor(Math.random() * map1.length)];
+          }
+          encoded += shiftSymbol(symbol, key, true);
+        }
+      }
+
+      document.getElementById('output').value = encoded;
+    }
+
+    function decode() {
+      const coded = document.getElementById('input').value;
+      const key = parseInt(document.getElementById('key').value);
+      let binary = '';
+
+      for (let symbol of coded) {
+        const original = shiftSymbol(symbol, key, false);
+        if (reverseMap[original] !== undefined) {
+          binary += reverseMap[original];
+        }
+      }
+
+      let result = '';
+      for (let i = 0; i < binary.length; i += 8) {
+        const byte = binary.slice(i, i + 8);
+        if (byte.length === 8) {
+          result += String.fromCharCode(parseInt(byte, 2));
+        }
+      }
+
+      document.getElementById('output').value = result;
+    }
+  </script>
+</body>
+</html>
